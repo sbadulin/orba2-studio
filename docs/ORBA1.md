@@ -4,8 +4,8 @@ Orba 2 Studio also works with the first Orba, with fewer features. This file say
 Every fact about the Orba 1 here comes from [holofermes/orba-console](https://github.com/holofermes/orba-console)
 (MIT), which drives an Orba 1 over USB.
 
-**Status: tried on the simulated Orba 1 only (`--mock --mock-model=orba1`, `?demo=orba1`). Not yet confirmed on a real
-Orba 1.** See [Not checked yet](#not-checked-yet).
+**Status: tried on one real Orba 1 on 2026-12-29, in the web version (Chrome on macOS).** What was seen there is in
+[Seen on a real Orba 1](#seen-on-a-real-orba-1); what was not is in [Not checked yet](#not-checked-yet).
 
 ## How an Orba 1 differs
 
@@ -34,8 +34,8 @@ What does not, and what the app says instead:
 - **Metronome, haptics, speaker, master volume**: not seen read on an Orba 1, so not asked.
 - **Scenes made from factory songs, songs' own sounds**: they name Orba 2 sound files, which an Orba 1 refuses with
   "That sound is for the Orba 2."
-- **Notes sent to a part** (Practice, Songs, previews): the Orba 1's USB port layout is "merged" by default. On the
-  merged port the Orba 1 ignores the MIDI channel and plays the active part.
+- **Notes sent to a part** (Practice, Songs, previews): with one MIDI port the Orba 1 ignores the MIDI channel and
+  plays every note with the active part (heard on a real Orba 1). Switch the part first.
 
 ## Connecting
 
@@ -78,15 +78,27 @@ before any SET, validate → send → ACK → read back → journal. What is add
   outside its list.
 - `test/orba1.test.mjs`.
 
+## Seen on a real Orba 1
+
+One Orba 1, 2026-12-29, the web version in Chrome on macOS, over USB:
+
+- The serial port (0000:5740) opened from **Connect an Orba 1**, and again without a question on the next page load.
+- All 16 registers of `ORBA1_REGISTER_IDS` answered, and two reads in a row matched, so the baseline was taken and
+  Control went on.
+- SETs were acknowledged and read back: the active part, key and scale (both labels, the three pad tables and
+  their commits), quantize.
+- A Lead sound (99 values in one message) and a Drum kit (172 values) loaded. The name read back as written
+  ("Loaded Ohm into Lead"), and the Lead sound was heard to change.
+- Undo put back the quantize, key and scale, the Drum kit and the Lead sound.
+- Its MIDI port is "Artiphon Orba MIDI": one input, one output. Notes sent to it sounded. Sent on channels 1, 10
+  and 16 they all played the active part: on this port the Orba 1 ignores the channel.
+
 ## Not checked yet
 
-On a real Orba 1, in the order they would show:
-
-1. That each register of `ORBA1_REGISTER_IDS` answers (one that does not is skipped and named in the status line).
-2. The reply to a SET. The Orba 2 answers `01 00 00`; for an Orba 1 the app accepts any reply that is not a register
-   value or an error code, and the read-back stays the real check.
-3. Whether replies echo the request's id. If they do not, a reply is paired with the one waiting request by its
-   shape (`orba1.js` `answers`).
-4. That a sound's name reads back as written (a different name is said in the status line, not treated as a failure).
-5. The MIDI port name of an Orba 1 on each system (the app takes "Orba" without "2" as an Orba 1). The serial link
-   alone is enough for control, so a missing or oddly named MIDI port only costs the notes.
+- The desktop app (Electron): its serial permission rule is tested (`test/orba1.test.mjs`), but the app was not run
+  with a real Orba 1. Windows was not tried at all.
+- The looper keys (Record, Play, Pause) and tempo changes on a real Orba 1.
+- An Orba 1 that shows four MIDI ports (USB port layout "4 separate"): then each part should have its own port, as
+  on Orba 2 firmware 1.0.x. The one tried reported that layout but showed one port.
+- Linux (no serial port there, see Connecting).
+- Whether replies echo the request's id was not looked at: both ways work (`orba1.js` `answers`).

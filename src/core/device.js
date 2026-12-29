@@ -13,7 +13,7 @@ const u16 = a => [(a >> 8) & 0xff, a & 0xff];
 // SET acknowledgement. The spec documents `30 20 00 00 00`; the user's unit (verified
 // 2026-11-28) answers `01 00 00` and applies the value. Read-back remains the real check.
 const isAck = p => Array.isArray(p) && (p[0] === 0x30 || (p.length === 3 && p[0] === 0x01 && p[1] === 0x00 && p[2] === 0x00));
-// Orba 1 (not seen on hardware by this app's author yet): any reply to a SET counts, except a register value (02 …)
+// Orba 1 (docs/ORBA1.md: SETs were acknowledged on one real Orba 1; the exact bytes were not recorded): any reply to a SET counts, except a register value (02 …)
 // and an error code (01 with a code that is not zero). The read-back is the real check there too.
 const isAckOrba1 = p => Array.isArray(p) && p.length > 0 && p[0] !== 0x02 && !(p[0] === 0x01 && p.slice(1).some(b => b !== 0));
 /** Shown when a file feature is asked of an Orba 1 (it has no sound files this app can send). */
